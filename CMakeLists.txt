@@ -35,19 +35,26 @@ target_link_libraries(${PROJECT_NAME}_imp PRIVATE ${Boost_LIBRARIES})
 # Создаём исполняемый таргет и линкуем к нему статическую библиотеку
 add_executable(${PROJECT_NAME}
   "${CMAKE_SOURCE_DIR}/src/main.cpp"
-  "${CMAKE_SOURCE_DIR}/src/headers.cpp")
+  "${CMAKE_SOURCE_DIR}/src/headers.cpp"
+  )
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_imp)
 
 #
 # Тесты
 #
+set(test_target http_methods_test)
 
-# Рекурсивно ищем все используемые в тестах .cpp файлы
-file(GLOB TEST_SRC_FILES "${CMAKE_SOURCE_DIR}/tests/*.cpp")
+add_executable(${test_target}
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/headers_test.cpp
+)
 
-add_executable(unit_tests "${TEST_SRC_FILES}")
-target_link_libraries(unit_tests PRIVATE ${PROJECT_NAME}_imp GTest::GTest GTest::Main)
+target_link_libraries(${test_target}
+  ${PROJECT_NAME}_imp
+  GTest::gtest
+  GTest::gtest_main
+)
 
 # Включаем тестирование
 enable_testing()
-add_test(NAME Tests COMMAND unit_tests)
+add_test(NAME Tests COMMAND ${test_target})
